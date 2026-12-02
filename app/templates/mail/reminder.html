@@ -1,0 +1,4 @@
+<p>Chào <b>{{ user.name }}</b>,</p>
+<p>Các công việc sau sắp đến hạn:</p>
+<ul>{% for t in tasks %}<li><b>{{ t.title }}</b> — hạn {{ t.deadline | vn_dt }}</li>{% endfor %}</ul>
+<p><a href="{{ base_url }}">Mở Task Manager</a></p>

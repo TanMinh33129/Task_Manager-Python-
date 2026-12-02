@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, csrf %}
+{% block title %}Dự án nhóm{% endblock %}
+{% block content %}
+<h3>Dự án nhóm</h3>
+{% if invitations %}
+<div class="card border-warning mb-4"><div class="card-header bg-warning-subtle">Lời mời đang chờ</div>
+  <ul class="list-group list-group-flush">
+  {% for m in invitations %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <span><b>{{ m.project.name }}</b>{% if m.invited_by %} — mời bởi {{ m.invited_by.name }}{% endif %}</span>
+      <span class="d-flex gap-2">
+        <form method="post" action="{{ url_for('projects.accept', project_id=m.project_id) }}">{{ csrf() }}<button class="btn btn-sm btn-success">Chấp nhận</button></form>
+        <form method="post" action="{{ url_for('projects.decline', project_id=m.project_id) }}">{{ csrf() }}<button class="btn btn-sm btn-outline-secondary">Từ chối</button></form>
+      </span>
+    </li>
+  {% endfor %}
+  </ul>
+</div>
+{% endif %}
+<div class="row g-4">
+  <div class="col-md-8">
+    <div class="list-group">
+      {% for p, role in rows %}
+      <a class="list-group-item list-group-item-action" href="{{ url_for('projects.detail', project_id=p.id) }}">
+        <div class="d-flex justify-content-between"><b>{{ p.name }}</b>
+          <span><span class="badge bg-secondary">{{ counts.get(p.id, 1) }} thành viên</span>
+          <span class="badge bg-{{ 'primary' if role == 'owner' else 'info' }}">{{ 'Nhóm trưởng' if role == 'owner' else 'Thành viên' }}</span></span></div>
+        <div class="small text-muted">{{ p.description }}</div>
+      </a>
+      {% else %}<div class="list-group-item text-muted">Bạn chưa tham gia dự án nào.</div>{% endfor %}
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card"><div class="card-body">
+      <h5>Tạo dự án mới</h5>
+      <form method="post" novalidate>
+        {{ csrf() }}
+        {{ field(form.name) }}
+        {{ field(form.description, rows=2) }}
+        {{ form.submit(class='btn btn-primary w-100') }}
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

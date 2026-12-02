@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import pager %}
+{% block title %}Người dùng{% endblock %}
+{% block content %}
+<h3>Danh sách người dùng</h3>
+<form class="row g-2 mb-3" method="get"><div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Tìm theo tên hoặc email…"></div>
+  <div class="col-auto"><button class="btn btn-outline-secondary">Tìm</button></div></form>
+<div class="table-responsive"><table class="table table-striped bg-white align-middle">
+  <thead class="table-dark"><tr><th>#</th><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Dự án tham gia</th><th>Ngày tham gia</th></tr></thead>
+  <tbody>
+  {% for u in people %}
+  <tr><td>{{ u.id }}</td><td>{{ u.name }}{% if u.id == current_user.id %} <span class="badge bg-info">Bạn</span>{% endif %}</td>
+    <td>{{ u.email | mask_email }}</td>
+    <td><span class="badge bg-{{ 'danger' if u.is_admin else 'secondary' }}">{{ 'Quản trị viên' if u.is_admin else 'Người dùng' }}</span></td>
+    <td>{{ project_counts.get(u.id, 0) }}</td><td>{{ u.created_at | vn_dt('%d/%m/%Y') }}</td></tr>
+  {% else %}<tr><td colspan="6" class="text-muted">Không có kết quả.</td></tr>{% endfor %}
+  </tbody></table></div>
+{{ pager(pagination, 'main.users', q=q) }}
+{% endblock %}

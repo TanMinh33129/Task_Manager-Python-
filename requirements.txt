@@ -1,0 +1,15 @@
+Flask>=3.0
+Flask-SQLAlchemy>=3.1
+Flask-Migrate>=4.0
+Flask-Login>=0.6.3
+Flask-WTF>=1.2
+WTForms>=3.1
+email-validator>=2.1
+Flask-Mail>=0.10
+python-dotenv>=1.0
+openpyxl>=3.1
+reportlab>=4.0
+gunicorn>=22.0
+
+# Triển khai (Render/Heroku...): chạy bằng: gunicorn "taskmanager:app"
+# Nếu dùng PostgreSQL: pip install "psycopg[binary]" và đặt DATABASE_URL=postgresql+psycopg://...

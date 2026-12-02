@@ -1,0 +1,6 @@
+Chào {{ user.name }},
+
+Các công việc sau sắp đến hạn:
+{% for t in tasks %}- {{ t.title }} — hạn {{ t.deadline | vn_dt }}
+{% endfor %}
+Mở Task Manager: {{ base_url }}

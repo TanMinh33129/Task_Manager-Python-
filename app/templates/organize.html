@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, csrf %}
+{% block title %}Danh mục &amp; Tag{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-6">
+    <h4>Danh mục</h4>
+    <ul class="list-group mb-3">
+      {% for c in categories %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span><span class="color-dot" style="background: {{ c.color }}"></span> {{ c.name }}</span>
+        <form method="post" action="{{ url_for('main.delete_category', category_id=c.id) }}">{{ csrf() }}<button class="btn btn-sm btn-outline-danger">Xóa</button></form>
+      </li>
+      {% else %}<li class="list-group-item text-muted">Chưa có danh mục.</li>{% endfor %}
+    </ul>
+    <form method="post" action="{{ url_for('main.add_category') }}" class="row g-2" novalidate>
+      {{ csrf() }}
+      <div class="col-7">{{ category_form.name(class='form-control', placeholder='Tên danh mục') }}</div>
+      <div class="col-2">{{ category_form.color(class='form-control form-control-color', type='color') }}</div>
+      <div class="col-3">{{ category_form.submit(class='btn btn-primary w-100') }}</div>
+    </form>
+  </div>
+  <div class="col-md-6">
+    <h4>Tag</h4>
+    <ul class="list-group mb-3">
+      {% for t in tags %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span>#{{ t.name }}</span>
+        <form method="post" action="{{ url_for('main.delete_tag', tag_id=t.id) }}">{{ csrf() }}<button class="btn btn-sm btn-outline-danger">Xóa</button></form>
+      </li>
+      {% else %}<li class="list-group-item text-muted">Chưa có tag.</li>{% endfor %}
+    </ul>
+    <form method="post" action="{{ url_for('main.add_tag') }}" class="row g-2" novalidate>
+      {{ csrf() }}
+      <div class="col-9">{{ tag_form.tag_name(class='form-control', placeholder='Tên tag') }}</div>
+      <div class="col-3">{{ tag_form.tag_submit(class='btn btn-primary w-100') }}</div>
+    </form>
+  </div>
+</div>
+{% endblock %}

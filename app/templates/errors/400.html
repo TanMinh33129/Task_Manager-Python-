@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}400{% endblock %}
+{% block content %}
+<div class="text-center py-5"><h1 class="display-3">400</h1><p class="lead">Yêu cầu không hợp lệ</p>
+{% if reason is defined %}<p class="text-muted small">{{ reason }}</p>{% endif %}
+<a class="btn btn-primary" href="{{ url_for('main.index') }}">Về trang chủ</a></div>
+{% endblock %}

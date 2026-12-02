@@ -1,0 +1,23 @@
+flowchart TD
+  A([Truy cập]) --> L[Đăng nhập]
+  L -- chưa có tài khoản --> R[Đăng ký]
+  R -- thành công --> B
+  L -- đúng email/mật khẩu --> B[Bảng Kanban cá nhân<br/>màn hình chính]
+  B -- Thêm nhanh / Sửa --> E[Sửa công việc]
+  E -- Lưu / Hủy / Xóa --> B
+  B -- kéo thả --> API[(REST API /api/v1)]
+  B --> O[Danh mục và Tag]
+  B --> ST[Thống kê của tôi]
+  ST -- Tải về --> EX[/Excel, JSON, PDF/]
+  B --> US[Danh sách người dùng]
+  B --> PR[Hồ sơ + gửi email nhắc]
+  B --> PL[Danh sách dự án nhóm]
+  PL -- Tạo dự án --> PD[Bảng dự án + Thành viên]
+  PL -- Chấp nhận lời mời --> PD
+  PD -- Nhóm trưởng mời --> M{{Email lời mời}}
+  PD -- Sửa task --> E
+  B -. chỉ admin .-> AD[Quản trị: người dùng]
+  AD --> AT[Task của từng người dùng]
+  AT -- Tải về --> EX
+  AD -- Đổi quyền --> AD
+  B -- Đăng xuất --> L

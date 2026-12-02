@@ -1,0 +1,81 @@
+{# Macro dùng chung: render field WTForms kèm lỗi, token CSRF, thẻ task #}
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro field(f, class='') %}
+  <div class="mb-3">
+    {{ f.label(class='form-label') }}
+    {% if f.type in ['SelectField', 'SelectMultipleField'] %}
+      {{ f(class='form-select ' ~ ('is-invalid' if f.errors else ''), **kwargs) }}
+    {% elif f.type == 'BooleanField' %}
+      {{ f(class='form-check-input') }}
+    {% else %}
+      {{ f(class='form-control ' ~ ('is-invalid' if f.errors else ''), **kwargs) }}
+    {% endif %}
+    {% for e in f.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+  </div>
+{% endmacro %}
+
+{% macro priority_badge(p) %}
+  {% set cls = {'high': 'danger', 'medium': 'warning', 'low': 'secondary'}[p] %}
+  {% set txt = {'high': 'Cao', 'medium': 'TB', 'low': 'Thấp'}[p] %}
+  <span class="badge bg-{{ cls }}">{{ txt }}</span>
+{% endmacro %}
+
+{# Thẻ công việc trên bảng Kanban #}
+{% macro task_card(t) %}
+<div class="task-card prio-{{ t.priority }}" draggable="true" data-id="{{ t.id }}">
+  <div class="d-flex justify-content-between align-items-start">
+    <strong class="task-title">{{ t.title }}</strong>
+    {{ priority_badge(t.priority) }}
+  </div>
+  {% if t.category %}<span class="badge" style="background: {{ t.category.color }}">{{ t.category.name }}</span>{% endif %}
+  {% for tag in t.tags %}<span class="badge text-bg-light border">#{{ tag.name }}</span>{% endfor %}
+  {% if t.deadline %}
+  <div class="small mt-1 {{ 'text-danger fw-bold' if t.is_overdue else 'text-muted' }}">
+    ⏰ {{ t.deadline | vn_dt }}{% if t.is_overdue %} (quá hạn){% endif %}
+  </div>
+  {% endif %}
+  <div class="mt-2 text-end">
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('main.edit_task', task_id=t.id) }}">Sửa</a>
+  </div>
+</div>
+{% endmacro %}
+
+{# Bảng 3 cột: kéo thả được #}
+{% macro board(columns) %}
+<div class="row g-3" id="board">
+  {% for col in columns %}
+  <div class="col-md-4">
+    <div class="kanban-col" data-status="{{ col.key }}">
+      <h6 class="kanban-head">{{ col.label }} <span class="badge bg-dark">{{ col.tasks | length }}</span></h6>
+      <div class="kanban-list" data-status="{{ col.key }}">
+        {% for t in col.tasks %}{{ task_card(t) }}{% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro stats_bar(s) %}
+<div class="row g-2 mb-3 text-center">
+  <div class="col"><div class="stat">Tổng<br><b>{{ s.total }}</b></div></div>
+  <div class="col"><div class="stat">Cần làm<br><b>{{ s.todo }}</b></div></div>
+  <div class="col"><div class="stat">Đang làm<br><b>{{ s.in_progress }}</b></div></div>
+  <div class="col"><div class="stat">Xong<br><b>{{ s.done }}</b></div></div>
+  <div class="col"><div class="stat text-danger">Quá hạn<br><b>{{ s.overdue }}</b></div></div>
+</div>
+{% endmacro %}
+
+{% macro pager(pagination, endpoint) %}
+{% if pagination.pages > 1 %}
+<nav aria-label="Phân trang"><ul class="pagination justify-content-center">
+  <li class="page-item {{ 'disabled' if not pagination.has_prev }}"><a class="page-link" href="{{ url_for(endpoint, page=pagination.prev_num, **kwargs) if pagination.has_prev else '#' }}">&laquo;</a></li>
+  {% for p in pagination.iter_pages() %}
+    {% if p %}<li class="page-item {{ 'active' if p == pagination.page }}"><a class="page-link" href="{{ url_for(endpoint, page=p, **kwargs) }}">{{ p }}</a></li>
+    {% else %}<li class="page-item disabled"><span class="page-link">…</span></li>{% endif %}
+  {% endfor %}
+  <li class="page-item {{ 'disabled' if not pagination.has_next }}"><a class="page-link" href="{{ url_for(endpoint, page=pagination.next_num, **kwargs) if pagination.has_next else '#' }}">&raquo;</a></li>
+</ul></nav>
+{% endif %}
+{% endmacro %}

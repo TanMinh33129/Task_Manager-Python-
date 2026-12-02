@@ -1,0 +1,22 @@
+body { background: #f4f5f9; }
+.stat { background: #fff; border-radius: .5rem; padding: .5rem; box-shadow: 0 1px 2px rgba(0,0,0,.08); font-size: .85rem; }
+.stat b { font-size: 1.4rem; }
+.kanban-col { background: #e9ebf3; border-radius: .6rem; padding: .6rem; min-height: 200px; }
+.kanban-head { font-weight: 600; }
+.kanban-list { min-height: 120px; padding-bottom: 1rem; }
+.kanban-list.drag-over { outline: 2px dashed #6366f1; outline-offset: -4px; border-radius: .4rem; }
+.task-card { background: #fff; border-radius: .5rem; padding: .6rem .7rem; margin-bottom: .5rem; cursor: grab;
+  border-left: 4px solid #adb5bd; box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+.task-card.prio-high { border-left-color: #dc3545; }
+.task-card.prio-medium { border-left-color: #ffc107; }
+.task-card.dragging { opacity: .4; }
+.color-dot { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; vertical-align: middle; }
+
+/* Task đã hoàn thành: gạch ngang và làm mờ */
+.kanban-list[data-status="done"] .task-card .task-title {
+  text-decoration: line-through;
+  color: #6c757d;
+}
+.kanban-list[data-status="done"] .task-card {
+  opacity: .75;
+}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, csrf %}
+{% block title %}Hồ sơ{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-7">
+    <div class="card shadow-sm"><div class="card-body p-4">
+      <h4 class="mb-3">Hồ sơ</h4>
+      <p class="text-muted small">Email: {{ current_user.email }}</p>
+      <form method="post" novalidate>
+        {{ csrf() }}
+        {{ field(form.name) }}
+        <hr>
+        {{ field(form.current_password) }}
+        {{ field(form.new_password) }}
+        {{ field(form.new_password2) }}
+        {{ form.submit(class='btn btn-primary') }}
+      </form>
+    </div></div>
+  </div>
+  <div class="col-md-5">
+    <div class="card shadow-sm"><div class="card-body p-4">
+      <h5>Email nhắc deadline</h5>
+      <p class="small text-muted">Gửi thử ngay email liệt kê các việc sắp đến hạn (cần cấu hình MAIL_* trong <code>.env</code>).</p>
+      <form method="post" action="{{ url_for('main.send_my_reminders') }}">{{ csrf() }}<button class="btn btn-outline-primary">Gửi email nhắc ngay</button></form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

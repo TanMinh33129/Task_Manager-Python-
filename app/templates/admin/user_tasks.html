@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% from '_stats_panel.html' import panel %}
+{% block title %}Task của {{ person.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div><h3 class="mb-0">Task của {{ person.name }}</h3><div class="text-muted small">{{ person.email }}</div></div>
+  <div class="btn-group">
+    <a class="btn btn-outline-success" href="{{ url_for('admin.export_user_tasks', user_id=person.id, fmt='xlsx') }}">⬇ Excel</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.export_user_tasks', user_id=person.id, fmt='json') }}">⬇ JSON</a>
+    <a class="btn btn-outline-danger" href="{{ url_for('admin.export_user_tasks', user_id=person.id, fmt='pdf') }}">⬇ PDF</a>
+    <a class="btn btn-outline-dark" href="{{ url_for('admin.users') }}">← Quay lại</a>
+  </div>
+</div>
+{{ panel(s) }}
+<div class="table-responsive mt-4"><table class="table table-sm table-striped bg-white">
+  <thead class="table-dark"><tr><th>#</th><th>Tiêu đề</th><th>Dự án</th><th>Trạng thái</th><th>Ưu tiên</th><th>Hạn chót</th><th>Quá hạn</th></tr></thead>
+  <tbody>{% for r in rows %}
+  <tr><td>{{ r.id }}</td><td>{{ r.title }}</td><td>{{ r.project }}</td><td>{{ r.status }}</td><td>{{ r.priority }}</td><td>{{ r.deadline }}</td><td>{{ r.overdue }}</td></tr>
+  {% else %}<tr><td colspan="7" class="text-muted">Chưa có task.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, board, stats_bar %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+  <div><h3 class="mb-0">{{ project.name }}</h3><div class="text-muted small">{{ project.description }}</div></div>
+  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('projects.index') }}">← Danh sách dự án</a>
+</div>
+{{ stats_bar(stats) }}
+
+<div class="card mb-3"><div class="card-body">
+  <form method="post" action="{{ url_for('projects.create_task', project_id=project.id) }}" class="row g-2 align-items-end" novalidate>
+    {{ csrf() }}
+    <div class="col-md-5">{{ form.title.label(class='form-label small') }}{{ form.title(class='form-control') }}</div>
+    <div class="col-md-2">{{ form.priority.label(class='form-label small') }}{{ form.priority(class='form-select') }}</div>
+    <div class="col-md-4">{{ form.deadline.label(class='form-label small') }}{{ form.deadline(class='form-control') }}</div>
+    <div class="col-md-1">{{ form.submit(class='btn btn-primary w-100') }}</div>
+  </form>
+</div></div>
+
+{{ board(columns) }}
+
+<div class="row g-4 mt-2">
+  <div class="col-md-7">
+    <h5>Thành viên</h5>
+    <ul class="list-group">
+      {% for m in members %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span>{{ m.user.name }} <span class="text-muted small">({{ m.user.email | mask_email }})</span>
+          {% if m.role == 'owner' %}<span class="badge bg-primary">Nhóm trưởng</span>{% endif %}
+          {% if m.status == 'pending' %}<span class="badge bg-warning text-dark">Đã mời, chờ trả lời</span>{% endif %}</span>
+        {% if my_role == 'owner' and m.role != 'owner' %}
+        <form method="post" action="{{ url_for('projects.remove_member', project_id=project.id, user_id=m.user_id) }}">{{ csrf() }}
+          <button class="btn btn-sm btn-outline-danger">{{ 'Thu hồi' if m.status == 'pending' else 'Gỡ' }}</button></form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div class="col-md-5">
+    {% if invite_form %}
+    <h5>Mời thành viên</h5>
+    <form method="post" action="{{ url_for('projects.invite', project_id=project.id) }}" class="d-flex gap-2">
+      {{ csrf() }}{{ invite_form.user_id(class='form-select') }}{{ invite_form.submit(class='btn btn-primary text-nowrap') }}
+    </form>
+    <hr>
+    <form method="post" action="{{ url_for('projects.delete', project_id=project.id) }}" onsubmit="return confirm('Xóa dự án và toàn bộ công việc?')">
+      {{ csrf() }}<button class="btn btn-sm btn-outline-danger">Xóa dự án</button></form>
+    {% else %}
+    <form method="post" action="{{ url_for('projects.remove_member', project_id=project.id, user_id=current_user.id) }}" onsubmit="return confirm('Rời dự án?')">
+      {{ csrf() }}<button class="btn btn-outline-danger">Rời dự án</button></form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/board.js') }}"></script>{% endblock %}

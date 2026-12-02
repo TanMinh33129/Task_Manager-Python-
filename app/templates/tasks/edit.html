@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, csrf %}
+{% block title %}Sửa công việc{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7">
+  <div class="card shadow-sm"><div class="card-body p-4">
+    <h4 class="mb-3">Sửa công việc {% if not personal %}<span class="badge bg-info">Dự án nhóm</span>{% endif %}</h4>
+    <form method="post" novalidate>
+      {{ csrf() }}
+      {{ field(form.title) }}
+      {{ field(form.description, rows=3) }}
+      <div class="row">
+        <div class="col-md-6">{{ field(form.status) }}</div>
+        <div class="col-md-6">{{ field(form.priority) }}</div>
+      </div>
+      {{ field(form.deadline) }}
+      {% if personal %}
+        {{ field(form.category) }}
+        {{ field(form.tags, size=4) }}
+      {% endif %}
+      <div class="d-flex gap-2">
+        {{ form.submit(class='btn btn-primary') }}
+        <a class="btn btn-outline-secondary" href="{{ url_for('projects.detail', project_id=task.project_id) if task.project_id else url_for('main.index') }}">Hủy</a>
+      </div>
+    </form>
+    <hr>
+    <form method="post" action="{{ url_for('main.delete_task', task_id=task.id) }}" onsubmit="return confirm('Xóa công việc này?')">
+      {{ csrf() }}<button class="btn btn-sm btn-outline-danger">Xóa công việc</button>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

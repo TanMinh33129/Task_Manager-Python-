@@ -1,0 +1,4 @@
+Chào {{ user.name }},
+
+{{ inviter.name }} mời bạn tham gia dự án "{{ project.name }}".
+Đăng nhập để chấp nhận hoặc từ chối: {{ base_url }}/projects/

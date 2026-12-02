@@ -1,0 +1,21 @@
+flowchart LR
+  base["base.html<br/>navbar, flash, block title / content / scripts"] --> A[auth/login.html]
+  base --> B[auth/register.html]
+  base --> C[tasks/board.html]
+  base --> D[tasks/edit.html]
+  base --> E[organize.html]
+  base --> S[stats.html]
+  base --> U[users.html]
+  base --> F[profile.html]
+  base --> G[projects/list.html]
+  base --> H[projects/detail.html]
+  base --> AU[admin/users.html]
+  base --> AT[admin/user_tasks.html]
+  base --> I["errors/400, 403, 404, 500.html"]
+  M["_macros.html<br/>field, csrf, task_card, board, stats_bar"] -. import .-> A
+  M -. import .-> C
+  M -. import .-> D
+  M -. import .-> H
+  P["_stats_panel.html<br/>macro panel"] -. import .-> S
+  P -. import .-> AT
+  X["mail/*.txt + *.html<br/>(Flask-Mail, độc lập)"]

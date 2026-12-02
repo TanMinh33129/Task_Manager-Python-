@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_stats_panel.html' import panel %}
+{% block title %}Thống kê{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h3 class="mb-0">Thống kê công việc của tôi</h3>
+  <div class="btn-group">
+    <a class="btn btn-outline-success" href="{{ url_for('main.export_my_tasks', fmt='xlsx') }}">⬇ Excel</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('main.export_my_tasks', fmt='json') }}">⬇ JSON</a>
+    <a class="btn btn-outline-danger" href="{{ url_for('main.export_my_tasks', fmt='pdf') }}">⬇ PDF</a>
+  </div>
+</div>
+<p class="text-muted small">Gồm công việc cá nhân và công việc trong các dự án nhóm bạn đã tham gia.</p>
+{{ panel(s) }}
+{% endblock %}

@@ -1,0 +1,24 @@
+{# Bảng thống kê dùng chung cho trang của tôi và trang admin #}
+{% macro bars(title, items, total) %}
+<div class="card h-100"><div class="card-body">
+  <h6>{{ title }}</h6>
+  {% for label, n in items %}
+  <div class="small d-flex justify-content-between"><span>{{ label }}</span><b>{{ n }}</b></div>
+  <div class="progress mb-2" style="height:8px"><div class="progress-bar" style="width: {{ (n * 100 / total) if total else 0 }}%"></div></div>
+  {% else %}<div class="text-muted small">Chưa có dữ liệu.</div>{% endfor %}
+</div></div>
+{% endmacro %}
+
+{% macro panel(s) %}
+<div class="row g-2 mb-3 text-center">
+  <div class="col"><div class="stat">Tổng task<br><b>{{ s.total }}</b></div></div>
+  <div class="col"><div class="stat">Hoàn thành<br><b>{{ s.done_percent }}%</b></div></div>
+  <div class="col"><div class="stat text-danger">Quá hạn<br><b>{{ s.overdue }}</b></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-md-6 col-lg-3">{{ bars('Theo trạng thái', s.by_status, s.total) }}</div>
+  <div class="col-md-6 col-lg-3">{{ bars('Theo mức ưu tiên', s.by_priority, s.total) }}</div>
+  <div class="col-md-6 col-lg-3">{{ bars('Theo dự án', s.by_project, s.total) }}</div>
+  <div class="col-md-6 col-lg-3">{{ bars('Theo danh mục', s.by_category, s.total) }}</div>
+</div>
+{% endmacro %}
