@@ -10,6 +10,6 @@ python-dotenv>=1.0
 openpyxl>=3.1
 reportlab>=4.0
 gunicorn>=22.0
-psycopg2-binary>=2.9.10
+psycopg[binary]>=3.2.11
 # Triển khai (Render/Heroku...): chạy bằng: gunicorn "taskmanager:app"
 # Nếu dùng PostgreSQL: pip install "psycopg[binary]" và đặt DATABASE_URL=postgresql+psycopg://...

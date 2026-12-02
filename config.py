@@ -14,8 +14,11 @@ def env_bool(name, default='false'):
 
 def database_url(name, default):
     url = os.environ.get(name) or default
-    if url.startswith('postgres://'):  
-        url = 'postgresql://' + url[len('postgres://'):]
+    # Render/Heroku trả postgres:// hoặc postgresql://; ép dùng driver psycopg (v3)
+    for prefix in ('postgres://', 'postgresql://'):
+        if url.startswith(prefix):
+            url = 'postgresql+psycopg://' + url[len(prefix):]
+            break
     return url
 
 
@@ -30,7 +33,7 @@ class Config:
     MAIL_USERNAME = os.environ.get('MAIL_USERNAME')
     MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD')
     MAIL_ENABLED = env_bool('MAIL_ENABLED')      # tắt thì send_email() không làm gì
-    MAIL_ASYNC = True                           
+    MAIL_ASYNC = True                            # gửi bằng thread để không chặn request
     TASKMANAGER_MAIL_SUBJECT_PREFIX = '[Task Manager]'
     TASKMANAGER_MAIL_SENDER = os.environ.get('MAIL_SENDER') or 'Task Manager <noreply@example.com>'
     REMINDER_HOURS = int(os.environ.get('REMINDER_HOURS', '24'))
@@ -50,7 +53,7 @@ class Config:
 
 class DevelopmentConfig(Config):
     DEBUG = True
-    AUTO_CREATE_DB = True  
+    AUTO_CREATE_DB = True  # tự tạo bảng khi chạy dev; dùng "flask db upgrade" cho môi trường thật
     SQLALCHEMY_DATABASE_URI = database_url(
         'DEV_DATABASE_URL', 'sqlite:///' + os.path.join(basedir, 'data-dev.sqlite'))
 
@@ -60,7 +63,7 @@ class TestingConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'sqlite://'        # CSDL trong bộ nhớ
     WTF_CSRF_ENABLED = False
     MAIL_ENABLED = True
-    MAIL_ASYNC = False                           
+    MAIL_ASYNC = False                           # gửi đồng bộ để test kiểm tra được ngay
     SECRET_KEY = 'test-secret-key'
 
 
