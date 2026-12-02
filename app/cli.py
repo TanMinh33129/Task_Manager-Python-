@@ -33,6 +33,16 @@ def register_cli(app):
         db.session.commit()
         click.echo(f'{user.email} đã là quản trị viên.')
 
+    @app.cli.command('seed')
+    def seed_command():
+        """Nạp dữ liệu mẫu (4 người dùng, 10 task cá nhân, 1 dự án nhóm)."""
+        from .seed import DEMO_PASSWORD, seed
+        db.create_all()
+        if seed():
+            click.echo(f'Đã tạo dữ liệu mẫu. Đăng nhập: minhtan@demo.com hoặc admin@demo.com / {DEMO_PASSWORD}')
+        else:
+            click.echo('Dữ liệu mẫu đã có sẵn, không ghi đè.')
+
     @app.cli.command('test')
     def test():
         """Chạy unit test."""
