@@ -1,6 +1,6 @@
 # Personal Task Manager — bản Flask
 
-Ứng dụng quản lý công việc (Kanban kéo thả, danh mục/tag, dự án nhóm có lời mời, email nhắc deadline) viết bằng **Flask** theo cấu trúc Chương 7 (application factory + blueprint).
+Ứng dụng quản lý công việc (Kanban kéo thả, danh mục/tag, dự án nhóm có lời mời, email nhắc deadline) viết bằng **Flask** 
 
 ## Chạy theo thứ tự
 ## Mở terminal
