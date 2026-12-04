@@ -6,7 +6,7 @@ from sqlalchemy import func
 from ..access import admin_required
 from ..extensions import db
 from ..main.exporting import export_response
-from ..models import ROLES, Task, User
+from ..models import ROLES, STATUSES, Task, User
 from ..stats import summarize, tasks_of, to_rows
 from . import admin
 
@@ -21,7 +21,22 @@ def users():
     page = db.paginate(stmt, page=request.args.get('page', 1, type=int), per_page=10, error_out=False)
     people = page.items
     counts = dict(db.session.execute(db.select(Task.user_id, func.count()).group_by(Task.user_id)).all())
-    return render_template('admin/users.html', people=people, pagination=page, task_counts=counts, roles=ROLES, q=q)
+
+    # Số liệu toàn hệ thống cho biểu đồ
+    by_status = dict(db.session.execute(db.select(Task.status, func.count()).group_by(Task.status)).all())
+    by_role = dict(db.session.execute(db.select(User.role, func.count()).group_by(User.role)).all())
+    top = db.session.execute(
+        db.select(User.name, func.count(Task.id)).join(Task, Task.user_id == User.id)
+        .group_by(User.id, User.name).order_by(func.count(Task.id).desc()).limit(5)).all()
+    overview = {
+        'status': [(label, by_status.get(k, 0)) for k, label in STATUSES],
+        'role': [(label, by_role.get(k, 0)) for k, label in ROLES],
+        'top': [(name, n) for name, n in top],
+        'total_users': sum(by_role.values()),
+        'total_tasks': sum(by_status.values()),
+    }
+    return render_template('admin/users.html', people=people, pagination=page, task_counts=counts,
+                           roles=ROLES, q=q, overview=overview)
 
 
 @admin.route('/users/<int:user_id>')

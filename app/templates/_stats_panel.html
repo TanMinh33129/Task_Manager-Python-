@@ -9,12 +9,45 @@
 </div></div>
 {% endmacro %}
 
+{# Biểu đồ Chart.js: dữ liệu lấy từ s (kết quả summarize) #}
+{% macro charts(s, cid='c') %}
+<div class="row g-3 mb-3">
+  <div class="col-md-6 col-lg-3"><div class="card h-100"><div class="card-body"><h6>Trạng thái</h6><canvas id="{{ cid }}-status" height="200"></canvas></div></div></div>
+  <div class="col-md-6 col-lg-3"><div class="card h-100"><div class="card-body"><h6>Mức ưu tiên</h6><canvas id="{{ cid }}-prio" height="200"></canvas></div></div></div>
+  <div class="col-md-6 col-lg-3"><div class="card h-100"><div class="card-body"><h6>Theo dự án</h6><canvas id="{{ cid }}-proj" height="200"></canvas></div></div></div>
+  <div class="col-md-6 col-lg-3"><div class="card h-100"><div class="card-body"><h6>Theo danh mục</h6><canvas id="{{ cid }}-cat" height="200"></canvas></div></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  const data = {{ {'status': s.by_status, 'prio': s.by_priority, 'proj': s.by_project, 'cat': s.by_category} | tojson }};
+  const colors = ['#3b82f6', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#14b8a6', '#f97316'];
+  function draw(id, type, rows) {
+    const el = document.getElementById('{{ cid }}-' + id);
+    if (!el || !rows.length) return;
+    new Chart(el, {
+      type: type,
+      data: { labels: rows.map(r => r[0]),
+              datasets: [{ data: rows.map(r => r[1]), backgroundColor: colors, borderWidth: 0 }] },
+      options: { plugins: { legend: { display: type === 'doughnut', position: 'bottom' } },
+                 scales: type === 'bar' ? { y: { beginAtZero: true, ticks: { precision: 0 } } } : {} }
+    });
+  }
+  draw('status', 'doughnut', data.status);
+  draw('prio', 'bar', data.prio);
+  draw('proj', 'bar', data.proj);
+  draw('cat', 'doughnut', data.cat);
+})();
+</script>
+{% endmacro %}
+
 {% macro panel(s) %}
 <div class="row g-2 mb-3 text-center">
   <div class="col"><div class="stat">Tổng task<br><b>{{ s.total }}</b></div></div>
   <div class="col"><div class="stat">Hoàn thành<br><b>{{ s.done_percent }}%</b></div></div>
   <div class="col"><div class="stat text-danger">Quá hạn<br><b>{{ s.overdue }}</b></div></div>
 </div>
+{{ charts(s) }}
 <div class="row g-3">
   <div class="col-md-6 col-lg-3">{{ bars('Theo trạng thái', s.by_status, s.total) }}</div>
   <div class="col-md-6 col-lg-3">{{ bars('Theo mức ưu tiên', s.by_priority, s.total) }}</div>

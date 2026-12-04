@@ -1,27 +1,31 @@
-{% extends 'base.html' %}
-{% from '_macros.html' import csrf %}
-{% from '_macros.html' import pager %}
-{% block title %}Quản trị người dùng{% endblock %}
-{% block content %}
 <h3>Quản trị — người dùng &amp; phân quyền</h3>
-<form class="row g-2 mb-3" method="get"><div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Tìm theo tên hoặc email…"></div>
-  <div class="col-auto"><button class="btn btn-outline-secondary">Tìm</button></div></form>
-<div class="table-responsive"><table class="table table-striped bg-white align-middle">
-  <thead class="table-dark"><tr><th>#</th><th>Họ tên</th><th>Email</th><th>Số task</th><th>Quyền</th><th></th></tr></thead>
-  <tbody>
-  {% for u in people %}
-  <tr><td>{{ u.id }}</td><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ task_counts.get(u.id, 0) }}</td>
-    <td>
-      <form method="post" action="{{ url_for('admin.set_role', user_id=u.id) }}" class="d-flex gap-1">
-        {{ csrf() }}
-        <select name="role" class="form-select form-select-sm" {{ 'disabled' if u.id == current_user.id }}>
-          {% for key, label in roles %}<option value="{{ key }}" {{ 'selected' if u.role == key }}>{{ label }}</option>{% endfor %}
-        </select>
-        {% if u.id != current_user.id %}<button class="btn btn-sm btn-primary">Lưu</button>{% endif %}
-      </form>
-    </td>
-    <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.user_tasks', user_id=u.id) }}">Xem task</a></td></tr>
-  {% else %}<tr><td colspan="6" class="text-muted">Không có kết quả.</td></tr>{% endfor %}
-  </tbody></table></div>
-{{ pager(pagination, 'admin.users', q=q) }}
-{% endblock %}
+<div class="row g-2 mb-3 text-center">
+  <div class="col"><div class="stat">Người dùng<br><b>{{ overview.total_users }}</b></div></div>
+  <div class="col"><div class="stat">Tổng task toàn hệ thống<br><b>{{ overview.total_tasks }}</b></div></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h6>Task theo trạng thái</h6><canvas id="ov-status" height="200"></canvas></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h6>Người dùng theo quyền</h6><canvas id="ov-role" height="200"></canvas></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h6>Top 5 người nhiều task nhất</h6><canvas id="ov-top" height="200"></canvas></div></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  const d = {{ {'status': overview.status, 'role': overview.role, 'top': overview.top} | tojson }};
+  const colors = ['#3b82f6', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6'];
+  function draw(id, type, rows) {
+    const el = document.getElementById('ov-' + id);
+    if (!el || !rows.length) return;
+    new Chart(el, {
+      type: type,
+      data: { labels: rows.map(r => r[0]), datasets: [{ data: rows.map(r => r[1]), backgroundColor: colors, borderWidth: 0 }] },
+      options: { indexAxis: id === 'top' ? 'y' : 'x',
+                 plugins: { legend: { display: type === 'doughnut', position: 'bottom' } },
+                 scales: type === 'bar' ? { x: { beginAtZero: true, ticks: { precision: 0 } } } : {} }
+    });
+  }
+  draw('status', 'doughnut', d.status);
+  draw('role', 'doughnut', d.role);
+  draw('top', 'bar', d.top);
+})();
+</script>
